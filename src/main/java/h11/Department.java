@@ -4,6 +4,7 @@ import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 import static org.tudalgo.algoutils.student.Student.crash;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * A {@link Department} manages a list of {@link Employee}s and provides methods to query information about them.
@@ -24,25 +25,24 @@ public record Department(@DoNotTouch List<Employee> employees) {
 
     @StudentImplementationRequired
     public List<Position> getListOfPositionsInDepartment() {
-        // TODO H1.1
-        return crash();
+        return employees.stream().map(Employee :: getPosition).distinct().collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public List<Employee> filterEmployeeByPosition(Position position) {
-        // TODO H1.2
-        return crash();
+        return employees.stream().filter(employee -> employee.getPosition() == position).collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public long getNumberOfEmployeesBySalary(double salary) {
-        // TODO H1.3
-        return crash();
+        return employees.stream().filter(employee -> employee.getSalary() >= salary).count();
     }
 
     @StudentImplementationRequired
     public void adjustSalary(double amount, boolean increase) {
-        // TODO H1.4
-        crash();
+        employees.replaceAll(employee -> {
+            double adjustedSalary = increase ? employee.getSalary() + amount : employee.getSalary() - amount;
+            return new Employee(employee.getName(), employee.getPosition(), adjustedSalary);
+        });
     }
 }

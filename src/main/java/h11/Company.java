@@ -3,8 +3,10 @@ package h11;
 import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static org.tudalgo.algoutils.student.Student.crash;
 
@@ -29,38 +31,42 @@ public record Company(@DoNotTouch List<Department> departments, @DoNotTouch List
 
     @StudentImplementationRequired
     public List<Employee> getListOfAllEmployee() {
-        // TODO H3.1
-        return crash();
+        return departments.stream().flatMap(department -> department.employees().stream()).collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public long getQuantityOfProduct(Product product) {
-        // TODO H3.2
-        return crash();
+        return warehouses.stream().flatMap(warehouse -> warehouse.getProducts().stream())
+            .filter(product1 -> product1.equals(product)).mapToInt(Product::quantity).sum();
     }
 
     @StudentImplementationRequired
     public List<String> getFilteredProductNames(List<Predicate<Product>> predicates) {
-        // TODO H3.3
-        return crash();
+        return warehouses.stream().flatMap(warehouse -> warehouse.getProducts().stream())
+            .filter(product -> predicates.stream().allMatch(predicate -> predicate.test(product)))
+            .map(Product::name).collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public List<Product> priceRange(double low, double high) {
-        // TODO H3.4
-        return crash();
+        return warehouses.stream().flatMap(warehouse -> warehouse.getProducts().stream())
+            .filter(product -> product.price() >= low && product.price() <= high).sorted(Comparator.comparingDouble(Product::price))
+            .collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public List<String> getEmployeesSortedByName() {
-        // TODO H3.5
-        return crash();
+        return departments.stream().flatMap(department -> department.employees().stream()).map(employee -> {
+            String[] nameParts = employee.getName().split(" ");
+            return nameParts.length == 2 ? nameParts[1] + ", " + nameParts[0] : employee.getName();
+        }).sorted().collect(Collectors.toList());
     }
 
     @StudentImplementationRequired
     public List<String> getAllProductsByType(ProductType type, int numberOfProducts) {
-        // TODO H3.6
-        return crash();
+        return warehouses.stream().flatMap(warehouse -> warehouse.getProducts().stream())
+            .filter(product -> product.type() == type).sorted(Comparator.comparingDouble(Product::price).reversed()).limit(numberOfProducts)
+            .map(product -> String.format("%s: %.2f", product.name(), product.price())).collect(Collectors.toList());
     }
 
     @Override

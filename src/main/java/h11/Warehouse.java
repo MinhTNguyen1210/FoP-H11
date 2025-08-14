@@ -6,7 +6,9 @@ import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.tudalgo.algoutils.student.Student.crash;
@@ -33,8 +35,7 @@ public class Warehouse {
 
     @StudentImplementationRequired
     public double getPrice(@Nullable Product prod) {
-        // TODO H2.1
-        return crash();
+        return Optional.ofNullable(prod).map(Product::price).orElse(0.0);
     }
 
     @DoNotTouch
@@ -44,8 +45,7 @@ public class Warehouse {
 
     @StudentImplementationRequired
     public List<Product> getProducts(Predicate<? super Product> predicate) {
-        // TODO H2.2
-        return crash();
+        return products.stream().filter(predicate).collect(Collectors.toList());
     }
 
     public void setMaxCapacity(int maxCapacity) {
@@ -70,25 +70,21 @@ public class Warehouse {
 
     @StudentImplementationRequired
     public long getTotalQuantityOfProduct(Product product) {
-        // TODO H2.2
-        return crash();
+        return products.stream().filter(product1 -> product1.equals(product)).count();
     }
 
     @StudentImplementationRequired
     public double getTotalPrice() {
-        // TODO H2.3
-        return crash();
+        return products.stream().mapToDouble(Product::price).sum();
     }
 
     @StudentImplementationRequired
     public void addProducts(Product product, int numberOfProducts) {
-        // TODO H2.5
-        crash();
+        generateProducts(product.type(), product.price(), product.name()).limit(numberOfProducts).forEach(products :: add);
     }
 
     @StudentImplementationRequired
     public Stream<Product> generateProducts(ProductType typ, double price, String name) {
-        // TODO H2.4
-        return crash();
+        return Stream.generate(() -> new Product(typ, price, 1, name));
     }
 }
